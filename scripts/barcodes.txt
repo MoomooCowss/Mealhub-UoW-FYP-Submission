@@ -1,0 +1,18 @@
+# Barcodes for the Barcode autofill hit-rate check (run: node scripts/barcode-hit-rate.js scripts/barcodes.txt)
+# One barcode per line. Blank lines and lines starting with # are skipped.
+#
+# How to collect barcodes: walk through a supermarket or grocery store in Penang and write down the number
+# printed under the barcode of about 30 different packaged items (biscuits, noodles, drinks, canned food,
+# bread, snacks). Take a mix of local and imported brands, because that is what Food Partners will scan.
+#
+# Examples (all checked in Open Food Facts on 29 Oct 2026):
+# Munchy's Oat Krunch strawberry & blackcurrant 390 g
+9556439885158
+# Maggi BIG curry flavour 95 g
+9556001207630
+# Julie's Love Letters Chocolate 705 g
+9556121022601
+# Gardenia Breakthru Roti Gandum Penuh 400 g
+9556231111134
+# Not in Open Food Facts (counts as a miss)
+9556001288045

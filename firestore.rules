@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Prototype rules. MealHub is a private student prototype, not a public launch, so these are kept
+// deliberately simple: anyone who is logged in can read and change anything. The real guarding of who
+// may do what (claim, post, verify, suspend, take down) lives in the app code (src/data/rules.js and
+// the pages), not here. Tighter, per-collection rules would be added before any public launch.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Saved items belong to one Food Partner: only that Food Partner can read, add, change or delete them,
+    // and an Admin can read them. This is the shape the rules should have for every collection before a public launch.
+    // For now the catch-all rule below still lets any logged-in person read and write (a prototype choice, same as the other collections),
+    // so this block shows the intent: the app only ever asks for the logged-in Food Partner's own Saved items.
+    match /savedItems/{itemId} {
+      allow read: if request.auth != null
+        && (resource.data.foodPartnerId == request.auth.uid
+          || get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.role == 'Admin');
+      allow create: if request.auth != null && request.resource.data.foodPartnerId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.foodPartnerId == request.auth.uid;
+    }
+
+    // The vans: any logged-in person can read them (the van checks on Claims need the list), and only the Admin changes them.
+    // Like the block above, the catch-all rule below still lets any logged-in person write (a prototype choice),
+    // so this block shows the intent: the app only lets the Admin's Vans page save or delete a van.
+    match /vans/{vanId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.role == 'Admin';
+    }
+
+    // MealHub's own product list (the id is the barcode): any logged-in person can read it for the barcode fill, and only the Admin changes it.
+    // The catch-all rule below still lets any logged-in person write (a prototype choice), so this block shows the intent.
+    match /products/{barcode} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.role == 'Admin';
+    }
+
+    // The barcode checks (the id is the barcode): a Food Partner's posting creates or adds to one, and the Admin decides it.
+    // Same note as above: the catch-all rule below is what really applies for now.
+    match /barcodeChecks/{barcode} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+      allow delete: if request.auth != null
+        && get(/databases/$(database)/documents/accounts/$(request.auth.uid)).data.role == 'Admin';
+    }
+
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

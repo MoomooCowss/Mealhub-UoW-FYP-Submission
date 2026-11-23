@@ -1,0 +1,6869 @@
+/* The look of the whole app. The colours and fonts are set once here, at the top. */
+
+:root {
+  --navy: #14294b; /* main colour, from the BridgePlate logo */
+  --amber: #ffb627; /* accent: anything urgent or active */
+  --amber-text: #7a4a00; /* amber dark enough to read as text */
+  --red: #b3261e; /* caution: cancel, reject, remove and other actions that cannot be undone */
+  --ground: #f4f2ee; /* page background */
+  --card: #ffffff;
+  --muted: #56617a; /* less important text */
+  --line: #e6e3dc;
+  --grey: #e6e9ef;
+  --paper: #fffcee; /* cream, for the Impact certificate: the same as the logo's background */
+  --paper-line: #d8d2c2; /* the thin lines on the certificate */
+  /* The colours by meaning. Each has a light background (-bg), a dark text colour that passes 4.5:1 on it (-text)
+     and a solid shade (-solid) for icons and dots only, never for small text. */
+  --pending-bg: #fff4dc; /* waiting for approval (amber) */
+  --pending-text: #7a5300;
+  --pending-solid: #ffb627;
+  --done-bg: #ddf2ee; /* approved, handed over, delivered, saved, verified, food you need (teal) */
+  --done-text: #136b60;
+  --done-solid: #1e8c7e;
+  --van-bg: #e3eefb; /* with the van, van windows and pickups, info notes (sky) */
+  --van-text: #2459a6;
+  --van-solid: #2f6fc7;
+  --attention-bg: #fce7e1; /* new or needs attention: waitlist place, not yet verified, flagged dates, low reliability (coral) */
+  --attention-text: #b23e26;
+  --attention-solid: #d9573c;
+  --system-bg: #eee9f8; /* admin and system: waiting for verification, Family codes, food requests (plum) */
+  --system-text: #6e54a8;
+  --system-solid: #6e54a8;
+  --stop-bg: #fdf1f0; /* cancelled, rejected, no-show, problem reports (red) */
+  --stop-text: #b3261e;
+  --stop-solid: #b3261e;
+  /* the round icons on the Notifications page read from the colours above */
+  --notice-match-bg: var(--pending-bg);
+  --notice-match-fg: var(--pending-text);
+  --notice-approved-bg: var(--done-bg);
+  --notice-approved-fg: var(--done-solid);
+  --notice-van-bg: var(--van-bg);
+  --notice-van-fg: var(--van-solid);
+  --notice-cancelled-bg: var(--stop-bg);
+  --notice-cancelled-fg: var(--stop-solid);
+  --notice-rejected-bg: #efede8; /* rejected (grey) */
+  --notice-rejected-fg: #56617a;
+  --notice-reminder-bg: var(--attention-bg);
+  --notice-reminder-fg: var(--attention-solid);
+  --notice-admin-bg: var(--system-bg);
+  --notice-admin-fg: var(--system-solid);
+  --heading-font: 'Bricolage Grotesque', sans-serif;
+  --text-font: 'DM Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #dcd9d2;
+  color: var(--navy);
+  font-family: var(--text-font);
+  font-size: 15px;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2 {
+  font-family: var(--heading-font);
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+
+h1 {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+/* Phone-first: one column, at most 480px wide, in the middle of bigger screens */
+.app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--ground);
+}
+
+/* bottom padding leaves room for the floating bottom bar */
+.page {
+  padding: 18px 22px 110px 22px;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 600;
+  margin: 6px 0 0 0;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  margin: 30px 0;
+}
+
+.error {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+/* ---- App name at the top of the homepage and login page ---- */
+
+.brand-name {
+  font-family: var(--heading-font);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+
+.brand-tagline {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.brand-large {
+  margin: 30px 0 34px 0;
+}
+
+.brand-large .brand-name {
+  font-size: 40px;
+}
+
+/* ---- Search box ---- */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  margin-top: 14px;
+  background: var(--card);
+  border-radius: 16px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---- Updates strip: open claims and announcements, swiped sideways ---- */
+
+.strip {
+  display: flex;
+  gap: 10px;
+  margin: 14px -22px 0 -22px;
+  padding: 0 22px;
+  overflow-x: auto;
+  /* each swipe stops neatly on a card */
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 22px;
+  scrollbar-width: none;
+}
+
+.strip-card {
+  flex: 0 0 88%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.strip-card-dark {
+  background: var(--navy);
+  color: white;
+}
+
+/* the van card: light sky, with a solid sky round icon */
+.strip-card-van {
+  background: var(--van-bg);
+  color: var(--navy);
+}
+
+.strip-card-van .strip-label {
+  color: var(--van-text);
+}
+
+.strip-card-van .strip-sub {
+  color: var(--navy);
+}
+
+.strip-card-van .strip-icon {
+  background: var(--van-solid);
+  color: white;
+}
+
+.strip-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.strip-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amber-text);
+}
+
+.strip-card-dark .strip-label {
+  color: #ffd27a;
+}
+
+.strip-title {
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.strip-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.strip-card-dark .strip-sub {
+  color: #d5dcea;
+}
+
+.strip-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.strip-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.strip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #b9c0ce;
+}
+
+.strip-dot-active {
+  width: 20px;
+  background: var(--navy);
+}
+
+/* ---- Food Partner type tiles ---- */
+
+.type-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.type-tile {
+  height: 62px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  /* stops "Supermarket" from being cut off on narrow phones */
+  padding: 0 2px;
+}
+
+.type-tile-active {
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
+}
+
+/* on very narrow phones the tiles are smaller, so the words are too */
+@media (max-width: 360px) {
+  .type-tiles {
+    gap: 6px;
+  }
+
+  .type-tile {
+    font-size: 10.5px;
+  }
+}
+
+/* ---- Listing cards ---- */
+
+.card-grid {
+  display: grid;
+  /* minmax(0, 1fr) stops a long word from making a column wider than half */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px 12px;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.card-name {
+  font-family: var(--heading-font);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 8px;
+}
+
+.card-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.card-quantity {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* ---- Badges: small labels such as "5 h left" or "Claim pending" ---- */
+
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--grey);
+  color: var(--navy);
+}
+
+.badge-urgent {
+  background: var(--amber);
+}
+
+/* ---- Photos ---- */
+
+.photo {
+  display: block;
+  object-fit: cover;
+  background: var(--grey);
+}
+
+.photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* the round photo on a listing card */
+.photo-card {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+}
+
+/* the small round photo inside the amber ring on the updates strip */
+.photo-round {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.photo-ring {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 4px solid var(--amber);
+  border-radius: 50%;
+  padding: 3px;
+}
+
+/* the photo on My Listings and My Claims */
+.photo-row {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+}
+
+/* the big photo at the top of Listing Detail */
+.photo-detail {
+  width: 100%;
+  height: 258px;
+  border-radius: 0 0 32px 32px;
+}
+
+/* ---- Listing Detail ---- */
+
+.detail-photo {
+  position: relative;
+}
+
+.detail-back {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+}
+
+.detail-badge {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+.round-button {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the four boxes: Quantity, Halal, Pickup by, Expiry date */
+.fact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.fact {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+
+.fact-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fact-value {
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* a white box with one fact on each line */
+.fact-list {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 2px 14px;
+  margin-top: 10px;
+}
+
+.fact-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fact-row:last-child {
+  border-bottom: 0;
+}
+
+.fact-row span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.fact-row strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* A long value, such as the Ingredients, goes under its label instead of beside it */
+.fact-row-stacked {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fact-row-stacked strong {
+  text-align: left;
+  font-weight: 500;
+}
+
+/* ---- The bar fixed to the bottom of Listing Detail ---- */
+
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  /* keeps the bar inside the 480px column on wide screens */
+  left: max(0px, calc(50% - 240px));
+  right: max(0px, calc(50% - 240px));
+  padding: 12px 22px 20px 22px;
+  background: var(--ground);
+}
+
+.note {
+  margin: 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--van-bg);
+  color: var(--navy);
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ---- The main button: navy and pill-shaped ---- */
+
+.main-button {
+  width: 100%;
+  height: 62px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy);
+  color: white;
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* the left padding balances the amber circle on the right, so the words sit in the middle */
+  padding: 0 9px 0 53px;
+}
+
+.main-button span:first-child {
+  flex: 1;
+  text-align: center;
+}
+
+.main-button:disabled {
+  opacity: 0.6;
+}
+
+.main-button-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* a main button with only words in it, no amber circle */
+.main-button-plain {
+  justify-content: center;
+  padding: 0;
+  margin-top: 20px;
+}
+
+/* ---- Floating bottom bar ---- */
+
+.bottom-bar {
+  position: fixed;
+  bottom: 18px;
+  /* keeps the bar inside the 480px column on wide screens */
+  left: max(36px, calc(50% - 240px + 36px));
+  right: max(36px, calc(50% - 240px + 36px));
+  height: 68px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--navy);
+  box-shadow: 0 8px 20px rgba(20, 41, 75, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.bottom-bar-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* the button for the page we are on */
+.bottom-bar-button.active {
+  background: var(--amber);
+  color: var(--navy);
+}
+
+/* ---- My Listings and My Claims: one card per row ---- */
+
+.row-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.row-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-card-title {
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.row-card-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.row-card .badge {
+  margin-top: 6px;
+}
+
+/* a row card with a box under it (the Claim buttons), so the buttons are not inside a link */
+.row-card-column {
+  flex-direction: column;
+}
+
+.row-card-link {
+  display: flex;
+  gap: 14px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* a Claim that has ended (Rejected, Timed out, Cancelled) looks quieter */
+.row-card-ended .row-card-title {
+  color: var(--muted);
+}
+
+.badge-ended {
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--muted);
+}
+
+/* status badges on My Claims and My Listings, by meaning (see getStatusMeaning) */
+.badge-pending {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.badge-done {
+  background: var(--done-bg);
+  color: var(--done-text);
+}
+
+.badge-van {
+  background: var(--van-bg);
+  color: var(--van-text);
+}
+
+.badge-attention {
+  background: var(--attention-bg);
+  color: var(--attention-text);
+}
+
+.badge-stop {
+  background: var(--stop-bg);
+  color: var(--stop-text);
+}
+
+.badge-neutral {
+  background: var(--grey);
+  color: var(--navy);
+}
+
+/* the part of a card with the Claim details and buttons */
+.claim-box {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* the same box on Listing Detail, where it is a card of its own under the Claim details */
+.detail-approval {
+  margin-top: 10px;
+  padding: 4px 14px 14px 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.detail-approval .claim-box {
+  border-top: 0;
+}
+
+/* "Always approve Claims from this Receiver": a tick box and its words side by side */
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--navy);
+}
+
+.check-label input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.button-pair {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* a small pill button; the solid one is the main choice */
+.small-button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+}
+
+.small-button-solid {
+  background: var(--navy);
+  color: white;
+}
+
+.small-button:disabled {
+  opacity: 0.5;
+}
+
+/* the Handover page: the QR picture with the Handover code under it in large text */
+.qr-box {
+  margin-top: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+}
+
+.qr-picture {
+  width: 240px;
+  max-width: 100%;
+}
+
+.handover-code {
+  font-family: var(--heading-font);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 6px;
+}
+
+/* the Scan page: the camera view (the scanner draws a video inside it) */
+.scan-camera {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* the camera picture fills the width and keeps its own proportions, so it is not squashed */
+.scan-camera video {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* a Trusted Receiver and its Remove button, on the Profile page */
+.trusted-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  font-weight: 600;
+}
+
+/* the small line under the Claim button */
+.action-hint {
+  margin: 8px 0 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- Forms ---- */
+
+.page-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+label {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+label input,
+label select {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+/* Food Partner / Receiver choice at the top of the Register page: one card each, with a round dot */
+.role-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+}
+
+.role-card-active {
+  border-color: var(--navy);
+}
+
+.role-dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+/* the chosen card's dot is filled amber, with a white ring inside the navy edge */
+.role-card-active .role-dot {
+  border-color: var(--navy);
+  background: var(--amber);
+  box-shadow: inset 0 0 0 3px var(--card);
+}
+
+.role-card-title {
+  display: block;
+  font-weight: 700;
+}
+
+.role-card-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* two boxes side by side, such as Password and Confirm */
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* a shaded box that sets one part of a form apart, such as the registration number */
+.form-box {
+  margin-top: 22px;
+  padding: 2px 16px 16px 16px;
+  border-radius: 18px;
+  background: var(--grey);
+}
+
+.form-box label {
+  color: var(--navy);
+}
+
+/* a Family code on the Profile page of a Receiver, and the words that say whether it has been used */
+.family-code {
+  letter-spacing: 1px;
+}
+
+.code-status {
+  padding-right: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* the Profile edit form: room above Save and Cancel, and above the details listed under the form */
+form .button-pair {
+  margin-top: 18px;
+}
+
+/* ---- Profile: the round photo placeholder with the name beside it ---- */
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* shows the name's initials until profile photos are built */
+.profile-photo {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--heading-font);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.profile-name {
+  font-family: var(--heading-font);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* a note on the Profile sits under a button or a line of text, so it needs room above */
+.profile-message {
+  margin-top: 10px;
+}
+
+/* a small line of help under a box or a heading */
+.form-help {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* a plain underlined link or button under a form, such as "Create an account" */
+.text-link {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* ---- Login page ---- */
+
+/* the whole window: the card in the middle on a phone, a photo beside it on a wide screen */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  background: var(--ground);
+}
+
+/* the photo half, only on a wide screen (see the media query below) */
+.login-photo {
+  display: none;
+}
+
+.login-side {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: 24px 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 10px 30px rgba(20, 41, 75, 0.08);
+}
+
+/* the top of the card: big logo, heading and tagline, centred */
+.login-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* the BridgePlate logo, cut to a circle like the one in the top bar, but big */
+.login-logo-big {
+  width: 150px;
+  height: 150px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper) url('/logo.png') center 46% / 185% auto no-repeat;
+}
+
+.login-card h1 {
+  margin-top: 16px;
+  font-size: 32px;
+}
+
+.login-card .brand-tagline {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.login-button {
+  height: 52px;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-links .text-link {
+  width: auto;
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+/* the "or" with a line on each side, above the demo button */
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 16px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.login-or::before,
+.login-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.demo-open-button {
+  width: 100%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px solid var(--navy);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .login-photo {
+    display: block;
+    position: relative;
+    width: 50%;
+    min-height: 100vh;
+    background: var(--navy) url('/photos/login-bakery.jpg') center / cover no-repeat;
+  }
+
+  /* darker towards the bottom, so the white words on the photo can be read */
+  .login-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(20, 41, 75, 0.15) 40%, rgba(20, 41, 75, 0.88));
+  }
+
+  .login-side {
+    align-items: center;
+    padding: 40px;
+  }
+
+  .login-card {
+    padding: 30px 30px 26px;
+  }
+}
+
+.login-photo-text {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  bottom: 56px;
+  color: white;
+}
+
+.login-photo-title {
+  font-family: var(--heading-font);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.login-photo-text p {
+  max-width: 480px;
+  margin: 12px 0 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #dce3ee;
+}
+
+/* ---- Login page: the demo account chooser ---- */
+
+/* the dimmed page behind the chooser: the chooser comes up from the bottom on a phone */
+.demo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 41, 75, 0.38);
+}
+
+.demo-chooser {
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: var(--card);
+  box-shadow: 0 24px 60px rgba(10, 20, 40, 0.28);
+}
+
+/* from a tablet up: a dialog in the middle of the page */
+@media (min-width: 600px) {
+  .demo-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .demo-chooser {
+    max-height: min(820px, calc(100vh - 48px));
+    border-radius: 20px;
+  }
+}
+
+.demo-chooser-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 24px 16px 24px;
+}
+
+.demo-chooser-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.demo-chooser-note {
+  margin: 3px 0 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.demo-chooser-close {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+/* only the list scrolls: the title and the password line stay in place */
+.demo-chooser-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.demo-group-head {
+  padding: 14px 24px 8px 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fbfaf7;
+}
+
+.demo-group-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.demo-group-hint {
+  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.demo-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  text-align: left;
+}
+
+.demo-account:last-child {
+  border-bottom: 0;
+}
+
+.demo-account:hover,
+.demo-account:focus-visible {
+  background: #f7f5f0;
+}
+
+.demo-account-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-account-text strong {
+  display: block;
+  font-size: 15px;
+}
+
+/* the email: cut with "..." when the row is too narrow */
+.demo-account-text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.demo-account-role {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* the round badge with the initials, coloured by role */
+.demo-badge {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.demo-badge-done {
+  background: var(--done-bg);
+  color: var(--done-text);
+}
+
+.demo-badge-van {
+  background: var(--van-bg);
+  color: var(--van-text);
+}
+
+.demo-badge-pending {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.demo-badge-system {
+  background: var(--system-bg);
+  color: var(--system-text);
+}
+
+.demo-badge-neutral {
+  background: var(--grey);
+  color: var(--navy);
+}
+
+.demo-chooser-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.demo-chooser-foot strong {
+  color: var(--navy);
+}
+
+.demo-chooser-foot .confirm-box {
+  width: 100%;
+}
+
+.demo-reset {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+}
+
+/* ---- Impact dashboard ---- */
+
+.impact-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.impact-select {
+  width: 100%;
+  height: 46px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-weight: 600;
+}
+
+/* the four tiles: two by two */
+.impact-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.impact-tile {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.impact-tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.impact-tile-value {
+  margin-top: 2px;
+  font-family: var(--heading-font);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.impact-tile-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the bar chart: one column for each month, with the bars standing on a line */
+.impact-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px 10px 12px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.impact-bar-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.impact-bar-kg {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.impact-bar {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--grey);
+}
+
+.impact-bar-picked {
+  background: var(--navy);
+}
+
+/* a bar that picks its month when tapped: no button look of its own */
+.impact-bar-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.impact-bar-month {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the badge and what the certificate says */
+.impact-certificate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.impact-certificate-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.impact-certificate-button {
+  margin-top: 10px;
+}
+
+/* the right-hand side of a Handover log row */
+.impact-status {
+  align-self: center;
+  max-width: 96px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.impact-status-miss {
+  color: var(--muted);
+}
+
+/* a link from the Impact dashboard to the Listing analytics */
+.impact-analytics-link {
+  margin-top: 16px;
+}
+
+/* the links to the Outlets and Trusted Receivers pages on a Food Partner's Profile */
+.profile-link {
+  align-items: center;
+}
+
+.profile-link .row-card-text {
+  flex: 1;
+}
+
+/* ---- Profile hub and section pages ---- */
+
+/* the header card: the photo placeholder, the name, the role and the status pill */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.profile-card-text {
+  min-width: 0;
+}
+
+.profile-card-text .muted {
+  margin: 2px 0 8px 0;
+}
+
+/* a small pill with the status: green, amber or red */
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-pill-green {
+  background: var(--done-bg);
+  color: var(--done-text);
+}
+
+.status-pill-amber {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.status-pill-red {
+  background: var(--stop-bg);
+  color: var(--stop-text);
+}
+
+/* with the van or van booked */
+.status-pill-sky {
+  background: var(--van-bg);
+  color: var(--van-text);
+}
+
+/* waiting for the Admin: Verification Waiting, a Family code not used yet */
+.status-pill-plum {
+  background: var(--system-bg);
+  color: var(--system-text);
+}
+
+/* a row of small cards with a big number and a label */
+.summary-tiles {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.summary-tile {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: var(--card);
+  text-align: center;
+}
+
+.summary-value {
+  font-family: var(--heading-font);
+  font-size: 20px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.summary-label {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* the note that links to the Location page */
+.profile-note-link {
+  display: block;
+  color: var(--amber-text);
+  text-decoration: none;
+}
+
+/* the white card of menu rows */
+.menu-card {
+  margin-top: 14px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.menu-row:last-child {
+  border-bottom: none;
+}
+
+.menu-row-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--ground);
+}
+
+.menu-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* the Food Partner's "Your impact" card on the homepage: done colours with a solid teal round icon */
+.impact-card {
+  background: var(--done-bg);
+}
+
+.impact-card .menu-row-icon {
+  border-radius: 50%;
+  background: var(--done-solid);
+  color: white;
+}
+
+.impact-card .menu-row-sub {
+  color: var(--done-text);
+}
+
+.menu-row-title {
+  display: block;
+  font-weight: 700;
+}
+
+.menu-row-sub {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the Log out button: a red outline, full width */
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+}
+
+/* the read-only map on the Location page: it cannot be moved or zoomed */
+.profile-map {
+  height: 180px;
+  margin-top: 14px;
+  border-radius: 18px;
+  z-index: 0;
+}
+
+/* the Reliability score ring and the words under it */
+.ring-box {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--card);
+  text-align: center;
+}
+
+.ring {
+  width: 160px;
+  height: 160px;
+}
+
+.ring-percent {
+  font-family: var(--heading-font);
+  font-size: 28px;
+  font-weight: 800;
+  fill: var(--navy);
+}
+
+.ring-new {
+  font-family: var(--heading-font);
+  font-size: 20px;
+  font-weight: 800;
+  fill: var(--muted);
+}
+
+.ring-box .muted {
+  margin: 6px 0 0 0;
+}
+
+.summary-tiles + .fact-list {
+  margin-top: 12px;
+}
+
+/* ---- Listing analytics ---- */
+
+/* the three period buttons share the width, so they fit a narrow phone */
+.analytics-periods {
+  flex-wrap: wrap;
+}
+
+.analytics-periods .small-button {
+  flex: 1;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.analytics-insight {
+  margin-top: 12px;
+  text-align: left;
+}
+
+/* the white card that holds the rows of one section */
+.analytics-card {
+  padding: 4px 14px 6px 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.analytics-row {
+  padding: 10px 0;
+}
+
+.analytics-label {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* the bar is drawn in three parts inside a pale track, and the whole track is the biggest row of the section */
+.analytics-track {
+  display: flex;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 6px;
+  background: var(--ground);
+  overflow: hidden;
+}
+
+.analytics-seg {
+  height: 100%;
+}
+
+.analytics-handed {
+  background: var(--navy);
+}
+
+.analytics-not-collected {
+  background: #8591ab;
+}
+
+.analytics-open {
+  background: #cfd5e1;
+}
+
+.analytics-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.analytics-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analytics-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+/* an outlet on the Profile page: its name, address and buttons */
+.outlet-row {
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.outlet-row .button-pair {
+  margin-top: 8px;
+}
+
+.outlet-name {
+  font-weight: 700;
+}
+
+.outlet-address {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- The round buttons at the top right of the homepage ---- */
+
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.header-buttons .round-button {
+  color: var(--navy);
+}
+
+/* "Bronze Partner" beside the Food Partner's name on Listing Detail */
+.partner-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---- Impact certificate: A4 pages drawn at full size (see ImpactCertificate.jsx) ---- */
+
+/* the pages on screen, one under the other */
+.cert-preview {
+  margin: 14px auto 0;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(20, 41, 75, 0.2);
+}
+
+.cert-scaled {
+  transform-origin: top left;
+}
+
+/* the copy the PDF is made from: full size and off-screen */
+.cert-capture {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+}
+
+.cert-page {
+  box-sizing: border-box;
+  padding: 28px;
+  background: var(--paper);
+  font-family: var(--text-font);
+  color: var(--navy);
+  text-align: left;
+}
+
+.cert-landscape {
+  width: 1123px;
+  height: 794px;
+}
+
+.cert-portrait {
+  width: 794px;
+  height: 1123px;
+}
+
+.cert-frame {
+  height: 100%;
+  box-sizing: border-box;
+  border: 3px double var(--navy);
+  display: flex;
+  flex-direction: column;
+}
+
+.cert-frame-cover {
+  padding: 32px 64px 28px;
+  align-items: center;
+  text-align: center;
+}
+
+.cert-frame-summary {
+  padding: 40px 44px 28px;
+}
+
+.cert-logo {
+  width: 116px;
+  height: auto;
+  display: block;
+}
+
+.cert-logo-small {
+  width: 76px;
+  height: auto;
+  display: block;
+}
+
+.cert-kicker {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--amber-text);
+}
+
+.cert-kicker-small {
+  margin-top: 0;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+}
+
+.cert-heading {
+  margin: 4px 0 0;
+  font-size: 50px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.cert-heading-small {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.cert-certifies {
+  margin-top: 20px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.cert-name {
+  margin-top: 4px;
+  font-family: var(--heading-font);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cert-type {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cert-sentence {
+  margin: 14px 0 0;
+  max-width: 700px;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.cert-numbers {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.cert-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+}
+
+.cert-number-medal {
+  align-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.cert-number-value {
+  font-family: var(--heading-font);
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.cert-number-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cert-divider {
+  width: 1px;
+  height: 56px;
+  background: var(--paper-line);
+}
+
+.cert-shared {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cert-footer {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--paper-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.cert-footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cert-footer-left strong {
+  color: var(--navy);
+}
+
+.cert-footer-note {
+  max-width: 420px;
+  text-align: right;
+  line-height: 1.45;
+}
+
+.cert-footer-summary {
+  padding-top: 12px;
+  align-items: center;
+}
+
+/* the Handover summary pages */
+
+.cert-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.cert-info {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  font-size: 13px;
+}
+
+.cert-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cert-info span {
+  color: var(--muted);
+}
+
+.cert-table {
+  margin-top: 22px;
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.cert-table th {
+  padding: 0 6px 8px;
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 2px solid var(--navy);
+}
+
+/* every row stays one line high, so a page always holds its 18 rows:
+   a long item or Receiver name is cut short with "…" (the Handover record has it in full) */
+.cert-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--paper-line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cert-table th:first-child,
+.cert-table td:first-child {
+  padding-left: 0;
+}
+
+.cert-table th:last-child,
+.cert-table td:last-child {
+  padding-right: 0;
+}
+
+.cert-table .cert-col-date {
+  width: 56px;
+  white-space: nowrap;
+}
+
+.cert-table .cert-col-item {
+  width: 128px;
+}
+
+.cert-table .cert-col-category {
+  width: 118px;
+  white-space: nowrap;
+}
+
+.cert-table .cert-col-kg {
+  width: 62px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-table .cert-col-inspection {
+  width: 116px;
+}
+
+.cert-table .cert-total td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-top: 2px solid var(--navy);
+  border-bottom: 0;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.cert-notes {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.cert-notes strong {
+  color: var(--navy);
+}
+
+/* ---- Barcode autofill, Listing photo and Date check (Create Listing) ---- */
+
+/* the box at the top of Create Listing with the Scan barcode button and the Barcode number box */
+.barcode-box {
+  margin-top: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+/* small grey text under a box */
+.hint {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the "Product image from Open Food Facts" line under a photo */
+.photo-caption {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.photo-picker {
+  margin-top: 14px;
+}
+
+/* the Listing photo preview in the form */
+.photo-preview {
+  width: 100%;
+  height: 180px;
+  border-radius: 18px;
+}
+
+/* the Expiry date block of Create Listing sits in one white box */
+.date-check {
+  margin-top: 14px;
+  padding: 12px 14px 14px 14px;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+/* "✓ Expiry date checked against the label" under the expiry date on Listing Detail */
+.fact-check {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* the Ingredients box, like the other boxes of the form */
+label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+  resize: vertical;
+}
+
+/* ---- Admin, Verification and Problem reports ---- */
+
+/* "Suspended by MealHub" next to a claimant's name */
+.suspended-tag {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--amber);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* the card on the Home page about Verification or Suspension */
+.home-notice {
+  margin-top: 14px;
+}
+
+/* the number beside an Admin section heading */
+.count-pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--grey);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* a row on the Admin page that opens when tapped: a button that looks like the row's text */
+.admin-row {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---- Admin console: the summary tiles and the sections ---- */
+
+/* the tiles at the top: two by two, each one jumps to its section */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--navy);
+  text-align: left;
+}
+
+.stat-tile-value {
+  font-family: var(--heading-font);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stat-tile-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* a tile that needs the Admin to act: amber edge and a light amber fill (the number and label still say it too) */
+.stat-tile-alert {
+  border-color: var(--amber);
+  background: #fff3c4;
+}
+
+.stat-tile-alert .stat-tile-label {
+  color: var(--amber-text);
+}
+
+/* each section stops below the top bar when a tile scrolls to it */
+.admin-section {
+  scroll-margin-top: 60px;
+}
+
+/* ---- Top bar and menu drawer ---- */
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+
+.top-bar-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-bar-name {
+  font-family: var(--heading-font);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+/* the quick buttons on the right of the top bar, pushed to the far edge */
+.top-bar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* in the top bar the icon buttons are small white circles with navy icons (a link would otherwise be blue) */
+.top-bar-right .round-button {
+  width: 36px;
+  height: 36px;
+  color: var(--navy);
+}
+
+/* the logo and the app name sit together on the left of the top bar */
+.top-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* the BridgePlate logo as a small round badge. The logo file has the name around the edge, which is too
+   small to read here, so the picture is zoomed in on the bridge in the middle. */
+.top-bar-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper) url('/logo.png') center 46% / 185% auto no-repeat;
+  border: 1px solid var(--line);
+}
+
+/* the drawer sits over the 480px column only; closed, it is hidden so its links cannot be tabbed to */
+.drawer-root {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: max(0px, calc(50% - 240px));
+  right: max(0px, calc(50% - 240px));
+  z-index: 40;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.25s;
+}
+
+.drawer-root-open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.drawer-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 41, 75, 0.45);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.drawer-root-open .drawer-scrim {
+  opacity: 1;
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 280px;
+  max-width: 85%;
+  padding: 16px 14px 24px 14px;
+  overflow-y: auto;
+  background: var(--ground);
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+}
+
+.drawer-root-open .drawer {
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 4px 14px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.drawer-account-name {
+  font-family: var(--heading-font);
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.drawer-account-role {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.drawer-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drawer-group {
+  margin-top: 16px;
+}
+
+.drawer-group-label {
+  padding: 0 10px 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+/* the page we are on */
+.drawer-link.active {
+  background: var(--navy);
+  color: white;
+}
+
+/* ---- Admin overview and detail pages ---- */
+
+/* the three alert tiles sit in one row */
+.admin-alert-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-alert-tiles .stat-tile {
+  padding: 10px 10px;
+  cursor: pointer;
+}
+
+.admin-alert-tiles .stat-tile-value {
+  font-size: 26px;
+}
+
+/* the platform numbers: two columns, plain white cards (never coloured) */
+.glance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.glance-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+/* a tile that opens a page; amber while something waits */
+.glance-tile-link {
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.glance-tile-alert {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.glance-tile-alert .glance-tile-label {
+  color: var(--pending-text);
+}
+
+.glance-tile-value {
+  font-family: var(--heading-font);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.glance-tile-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* a link row to a detail page: icon, name, count, arrow */
+.manage-card {
+  align-items: center;
+  gap: 12px;
+  color: var(--navy);
+}
+
+.manage-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--grey);
+}
+
+.manage-card .count-pill {
+  margin-left: 0;
+}
+
+/* the "Admin" link at the top of a detail page */
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* ---- Admin desktop (window 1024px wide or more, Admin only) ----
+   The sidebar, the content area, and the table + detail panel pages.
+   The phone layout above is not changed by any of this. */
+
+/* the whole screen: the sidebar on the left, the page on the right */
+.admin-desktop {
+  display: flex;
+  min-height: 100vh;
+  background: var(--ground);
+}
+
+/* the sidebar stays in view while the page scrolls */
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  flex: none;
+  align-self: flex-start;
+  width: 248px;
+  height: 100vh;
+  padding: 20px 14px;
+  overflow-y: auto;
+  background: var(--card);
+  border-right: 1px solid var(--line);
+}
+
+.admin-side-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 6px 10px;
+}
+
+/* the logo zoomed in on the emblem, like the top bar's (but 40px) */
+.admin-side-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper) url('/logo.png') center 46% / 185% auto no-repeat;
+  border: 1px solid var(--line);
+}
+
+.admin-side-name {
+  font-family: var(--heading-font);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.admin-side-role {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.admin-side-group {
+  margin-top: 22px;
+}
+
+.admin-side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+
+.admin-side-link:hover {
+  background: var(--ground);
+}
+
+/* the page we are on */
+.admin-side-link.active,
+.admin-side-link.active:hover {
+  background: var(--navy);
+  color: white;
+}
+
+.admin-side-link-name {
+  flex: 1;
+}
+
+/* the icon of a link has the solid colour of its meaning (white on the page we are on) */
+.admin-side-icon {
+  display: flex;
+}
+
+.admin-side-icon-system {
+  color: var(--system-solid);
+}
+
+.admin-side-icon-stop {
+  color: var(--stop-solid);
+}
+
+.admin-side-icon-attention {
+  color: var(--attention-solid);
+}
+
+.admin-side-icon-van {
+  color: var(--van-solid);
+}
+
+.admin-side-link.active .admin-side-icon {
+  color: white;
+}
+
+/* the count on the right: grey, or amber when it is something to look at */
+.admin-side-pill {
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--grey);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.admin-side-pill-alert {
+  background: var(--amber);
+  color: var(--navy);
+}
+
+/* the page area: it fills the rest of the screen and the pages inside it are at most 1200px wide */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 40px;
+}
+
+.admin-main .page {
+  max-width: 1200px;
+  padding: 0;
+}
+
+/* the Profile page is a narrower column */
+.admin-main .profile-page {
+  max-width: 720px;
+}
+
+.admin-desktop-page h1 {
+  font-size: 34px;
+}
+
+.admin-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-date {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* the three alert tiles in one row */
+.admin-alert-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.admin-alert {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* each tile with something waiting has the colours of its meaning: a light background, a solid icon square and
+   the big number in the text colour. A tile with nothing waiting stays white with a grey icon square. */
+.admin-alert-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--grey);
+  color: var(--navy);
+}
+
+.admin-alert-system {
+  background: var(--system-bg);
+}
+
+.admin-alert-system .admin-alert-icon {
+  background: var(--system-solid);
+}
+
+/* a white icon on every solid square */
+.admin-alert-system .admin-alert-icon,
+.admin-alert-stop .admin-alert-icon,
+.admin-alert-attention .admin-alert-icon,
+.admin-alert-van .admin-alert-icon {
+  color: white;
+}
+
+.admin-alert-system .admin-alert-value,
+.admin-alert-system .admin-alert-action {
+  color: var(--system-text);
+}
+
+.admin-alert-stop {
+  background: var(--stop-bg);
+}
+
+.admin-alert-stop .admin-alert-icon {
+  background: var(--stop-solid);
+}
+
+.admin-alert-stop .admin-alert-value,
+.admin-alert-stop .admin-alert-action {
+  color: var(--stop-text);
+}
+
+.admin-alert-attention {
+  background: var(--attention-bg);
+}
+
+.admin-alert-attention .admin-alert-icon {
+  background: var(--attention-solid);
+}
+
+.admin-alert-attention .admin-alert-value,
+.admin-alert-attention .admin-alert-action {
+  color: var(--attention-text);
+}
+
+.admin-alert-van {
+  background: var(--van-bg);
+}
+
+.admin-alert-van .admin-alert-icon {
+  background: var(--van-solid);
+}
+
+.admin-alert-van .admin-alert-value,
+.admin-alert-van .admin-alert-action {
+  color: var(--van-text);
+}
+
+.admin-alert-value {
+  font-family: var(--heading-font);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.admin-alert-label {
+  display: block;
+  font-weight: 700;
+}
+
+.admin-alert-action {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber-text);
+}
+
+.admin-glance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+/* the current month of the chart */
+.impact-bar-current {
+  background: var(--amber);
+}
+
+/* two cards side by side that wrap under each other on a narrower window */
+.admin-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.admin-split > * {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+
+/* on the five detail pages the table card is wider than the panel */
+.admin-split > .admin-list-card {
+  flex: 3 1 480px;
+}
+
+.admin-split > .admin-panel {
+  flex: 2 1 340px;
+  min-width: 340px;
+}
+
+.admin-card {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.admin-card h2 {
+  margin-top: 0;
+}
+
+/* the chart sits on the card, so it needs no card of its own */
+.admin-card .impact-chart {
+  padding: 14px 0 10px 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* a wide table scrolls inside its card */
+.admin-table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th {
+  padding: 0 14px 10px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-mono {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* the selected row: light amber, with a thick amber edge on its first cell */
+.admin-row-selected td {
+  background: #fff4dc;
+}
+
+.admin-row-selected td:first-child {
+  border-left: 4px solid var(--amber);
+}
+
+/* the name in the first cell is a button that looks like text */
+.admin-name-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* the whole row can be clicked to select it, so a row that is not selected shows a hover colour */
+.admin-table tbody tr {
+  cursor: pointer;
+}
+
+.admin-row-click:hover td {
+  background: #f6f4ef;
+}
+
+.admin-panel-heading {
+  margin: 10px 0 0 0;
+  font-size: 22px;
+}
+
+/* the details inside the panel sit on the white card, so the fact list needs no box of its own */
+.admin-panel .fact-list {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* the Add item button at the right of the Saved items title */
+.saved-add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  text-decoration: none;
+}
+
+/* the buttons stay their own height (not stretched to the tallest one), e.g. when Delete van opens its question box */
+.admin-actions-start {
+  align-items: flex-start;
+}
+
+/* the Add driver and Add van buttons at the top right of the Vans page; no top margin, so they line up with the title */
+.admin-actions.admin-title-buttons {
+  margin-top: 4px;
+}
+
+/* the two tables of the Vans page, one above the other */
+.admin-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-split > .admin-list-stack {
+  flex: 3 1 480px;
+}
+
+/* an Inactive van: its text is grey, in the table and on the phone card */
+.admin-row-inactive td,
+.van-card-inactive .row-card-title,
+.van-card-inactive .row-card-sub {
+  color: var(--muted);
+}
+
+/* a flagged listing: the typed date and the date the label photo seemed to say, side by side */
+.flag-dates {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.flag-date-box {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.flag-date-box .report-block-label {
+  margin-top: 0;
+}
+
+.flag-date-box-amber {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  border-color: transparent;
+}
+
+.flag-date-box-amber .report-block-label {
+  color: var(--pending-text);
+}
+
+/* the label photo of a flagged listing, the width of the panel; a tap opens it larger */
+.label-photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #1a1a1a;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.label-photo {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+}
+
+.label-photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.88);
+  cursor: zoom-out;
+}
+
+.label-photo-overlay img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* the Admin's action buttons (Suspend, Take down, Mark Reviewed) in a group, spaced apart and wrapping */
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* a link to another page from an Admin item (Open listing, View Handover record), as a small outline button */
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* Problem report: "THE PROBLEM" (white, thick amber edge) and "THE ADMIN'S ANSWER" (light green, thick green edge) */
+.report-block {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.report-block + .report-block {
+  margin-top: 12px;
+}
+
+.report-problem {
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--amber);
+  background: var(--card);
+}
+
+.report-answer {
+  border-left: 5px solid var(--done-text);
+  background: var(--done-bg);
+}
+
+.report-block-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.report-problem .report-block-label {
+  color: var(--pending-text);
+}
+
+.report-answer .report-block-label {
+  color: var(--done-text);
+}
+
+.report-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.report-person .muted {
+  font-size: 13px;
+}
+
+.report-person-name {
+  font-weight: 700;
+}
+
+.report-circle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.report-circle-green {
+  background: var(--done-text);
+  color: white;
+}
+
+.report-text {
+  margin: 14px 0 0 0;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.report-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.report-divider {
+  height: 1px;
+  margin: 22px 0 16px 0;
+  background: var(--line);
+}
+
+.report-actions {
+  margin-top: 10px;
+}
+
+/* other pages opened from the Admin's desktop layout (a listing, a Handover record) stay a readable column */
+.admin-main .page:not(.admin-desktop-page):not(.profile-page) {
+  max-width: 720px;
+}
+
+/* On the phone a listing's photo runs to the screen edges with only its bottom corners rounded.
+   In the Admin's desktop layout it sits in the same 720px column as the page, rounded all round,
+   with a gap before the title. */
+.admin-main .detail-photo {
+  max-width: 720px;
+}
+
+.admin-main .photo-detail {
+  height: 320px;
+  border-radius: 24px;
+}
+
+.admin-main .detail-photo + .page {
+  padding-top: 20px;
+}
+
+/* the map where a person puts their location (PinPicker) */
+.pin-picker {
+  margin: 14px 0;
+}
+
+.pin-picker-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pin-picker-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* the search row: the box shrinks, the button keeps its size */
+.pin-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pin-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  color: var(--navy);
+}
+
+.pin-search .small-button {
+  flex-shrink: 0;
+  padding: 0 16px;
+}
+
+.pin-search-hint {
+  margin: 0 0 8px 0;
+}
+
+/* the places a search found, one row each */
+.pin-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pin-choice {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--navy);
+}
+
+.pin-map {
+  height: 220px;
+  border-radius: 18px;
+  z-index: 0;
+}
+
+/* the pin: a navy dot with a white ring */
+.map-pin {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 4px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+/* small grey text inside a row, such as the distance on a Listing */
+.muted-text {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* the in-page "are you sure?" box of ConfirmButton: it takes the place of the button */
+.confirm-box {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.confirm-question {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Caution buttons: actions that cancel, reject or remove something ---- */
+
+/* the first button of a cautious action: a red outline, so it reads as a warning before it is tapped */
+.small-button-caution,
+.demo-reset.small-button-caution {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* the final "Yes" or "Confirm" button of a cautious action: solid red */
+.small-button-danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+
+/* ---- Family codes table and Family detail page ---- */
+
+/* a smaller Reliability ring, for the Family detail page */
+.ring-small {
+  width: 110px;
+  height: 110px;
+}
+
+/* a Recent Handover: the item with the Food Partner under it, and the date on the right */
+.fact-row .handover-item {
+  display: block;
+  text-align: left;
+  color: var(--navy);
+}
+
+.fact-row .handover-sub {
+  display: block;
+  font-size: 13px;
+}
+
+/* The Family codes list. On a phone each code is a stacked card. When its box is wide enough
+   (a container query, so it also works inside a narrow column) it becomes a table with a header row. */
+.code-table {
+  container-type: inline-size;
+  margin-top: 10px;
+}
+
+.code-row.code-head {
+  display: none;
+}
+
+.code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.code-row .code-cell-code {
+  flex: 1 1 100%;
+  font-weight: 700;
+}
+
+.code-row .code-cell {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* on a phone each value has its label in front of it */
+.code-row .code-cell::before {
+  content: attr(data-label) ': ';
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.code-row .code-cancel {
+  flex: 1 1 100%;
+  margin-top: 6px;
+}
+
+.code-row a {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+@container (min-width: 420px) {
+  .code-row.code-head {
+    display: grid;
+    margin-top: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .code-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.2fr 1.2fr 1fr;
+    gap: 4px 8px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+
+  .code-row .code-cell-code,
+  .code-row .code-cell {
+    grid-column: auto;
+  }
+
+  .code-row .code-cell::before {
+    content: none;
+  }
+
+  .code-row .code-cancel {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- History ---- */
+
+/* the outcome chips: small buttons that wrap onto more lines on a narrow phone */
+.history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.history-chips .small-button {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* a grey pill, for the outcomes that are neither good nor bad news */
+.status-pill-grey {
+  background: var(--grey);
+  color: var(--navy);
+}
+
+/* one past Claim or listing: the item and date on the first line, the pill and kg on the last */
+.history-row {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.history-top .row-card-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.history-date {
+  flex-shrink: 0;
+}
+
+.history-bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.history-kg {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+/* the "View history" link at the bottom of My Claims and My Listings */
+.history-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 16px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+/* Reliability score tiles and the Picked up late row open History, so they look tappable */
+.summary-tile-link,
+.fact-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.summary-tile-link {
+  border: 1px solid var(--line);
+}
+
+.summary-tile-link:active,
+.fact-row-link:active {
+  background: var(--grey);
+}
+
+.chevron-text {
+  color: var(--muted);
+}
+
+/* ---- Slice 8 Part B: vans ---- */
+
+/* the navy pill status (Next stop, a van on its way) */
+.status-pill-navy {
+  background: var(--navy);
+  color: white;
+}
+
+/* "Van 1" at the top of the Van Driver's page */
+.van-pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.runs-title {
+  margin-top: 10px;
+}
+
+.run-subtitle {
+  margin-bottom: 4px;
+}
+
+/* the stops of a van run */
+.stop-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.stop-card-next {
+  border-color: var(--navy);
+}
+
+.stop-card-cancelled {
+  background: #fbe9e7;
+}
+
+.stop-card-cancelled .stop-name {
+  text-decoration: line-through;
+}
+
+.stop-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stop-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stop-kind {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stop-name {
+  margin: 8px 0 2px 0;
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.stop-cancel-text {
+  margin-top: 6px;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stop-action {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.stop-action.small-button-solid {
+  color: white;
+}
+
+/* the box the Food Partner sees when a Receiver asks for the van */
+.van-box {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--navy);
+  border-radius: 14px;
+}
+
+.van-box-title {
+  font-family: var(--heading-font);
+  font-weight: 700;
+}
+
+/* the panel on the listing page: how will you collect, and which van window */
+.van-panel {
+  margin-top: 16px;
+  padding: 4px 16px 16px 16px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.van-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.choice-cards {
+  display: flex;
+  gap: 10px;
+}
+
+.choice-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+}
+
+.choice-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.choice-card-active {
+  border-color: var(--navy);
+}
+
+.van-windows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.van-window {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-align: left;
+}
+
+.van-window-active {
+  border-color: var(--navy);
+}
+
+.van-window-name {
+  font-weight: 700;
+}
+
+.van-window-note {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.van-note {
+  margin-top: 12px;
+}
+
+.van-line {
+  font-weight: 700;
+}
+
+/* ---- Admin van pages: Van requests and Van status ---- */
+
+/* the day picker: arrows on each side of the day */
+.day-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.day-picker-arrow {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.day-picker-label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* on the phone the picker is as wide as the page, with the arrows at the edges */
+.day-picker-phone {
+  margin-top: 12px;
+}
+
+.day-picker-phone .day-picker-label {
+  flex: 1;
+  text-align: center;
+}
+
+.day-picker-phone .day-picker-today {
+  flex: 1 0 100%;
+}
+
+/* the status tabs, with a count on each */
+.van-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.van-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* on the phone the tabs sit in one row that scrolls sideways */
+.van-tabs-phone {
+  flex-wrap: nowrap;
+  margin-top: 12px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  /* the row still scrolls with a finger, but without a grey scrollbar under it */
+  scrollbar-width: none;
+}
+
+.van-tabs-phone::-webkit-scrollbar {
+  display: none;
+}
+
+.van-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.van-tab-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: white;
+  font-weight: 700;
+}
+
+.van-tab-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--grey);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.van-tab-count-alert {
+  background: var(--amber);
+}
+
+/* Van 1, Van 2 and Van 3 on the phone share the width */
+.van-switch {
+  overflow-x: visible;
+}
+
+.van-switch .van-tab {
+  flex: 1;
+  justify-content: center;
+  padding: 0;
+}
+
+.van-switch-line {
+  margin: 10px 0 0 0;
+}
+
+.van-day-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* the list of requests on the left and the picked request on the right */
+.van-requests-split {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-top: 20px;
+}
+
+.van-requests-list {
+  flex: 0 0 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.van-requests-list-phone {
+  flex: none;
+  margin-top: 12px;
+}
+
+.van-requests-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.request-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 2px 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.request-group-head .muted {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.request-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--navy);
+  text-align: left;
+  text-decoration: none;
+}
+
+/* the selected row: a navy outline and an amber edge on the left */
+.request-row-selected {
+  padding: 9px 11px;
+  border: 2px solid var(--navy);
+  box-shadow: inset 4px 0 0 var(--amber);
+}
+
+.request-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.request-row-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.request-row-sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.request-row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.request-row-tags:empty {
+  display: none;
+}
+
+.request-row-van {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.request-row-by {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* a cancelled request: red and struck through */
+.request-row-cancelled .request-row-name {
+  color: var(--red);
+  text-decoration: line-through;
+}
+
+/* the small photo of a request row and the bigger one in its panel */
+.photo-thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.photo-panel {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+
+.photo-thumb.photo-empty,
+.photo-panel.photo-empty {
+  font-size: 10px;
+  text-align: center;
+}
+
+/* the request panel */
+.request-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.request-panel-head .admin-panel-heading {
+  margin-top: 0;
+}
+
+/* "View listing ›" sits under the item name on the left, not centred like other text links */
+.request-panel-head .text-link {
+  display: inline-block;
+  width: auto;
+  margin-top: 4px;
+  text-align: left;
+}
+
+.request-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.request-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--van-bg);
+  color: var(--van-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.request-chip-amber {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+/* Pickup, the distance and Drop-off: side by side on a wide screen, stacked on the phone */
+.van-route {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.van-route-stacked {
+  flex-direction: column;
+}
+
+.van-route-box {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.van-route-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.van-route-name {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.van-route-box .muted {
+  font-size: 13px;
+}
+
+.van-route-phone {
+  margin-top: 4px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.van-route-arrow {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.van-route-stacked .van-route-arrow {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.van-route-stacked .van-route-arrow svg {
+  transform: rotate(90deg);
+}
+
+/* the van buttons */
+.van-chooser {
+  margin-top: 8px;
+}
+
+.van-choices {
+  display: flex;
+  gap: 10px;
+}
+
+.van-choices-stacked {
+  flex-direction: column;
+}
+
+.van-choice {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--navy);
+  text-align: left;
+}
+
+.van-choice-picked {
+  padding: 11px 13px;
+  border: 2px solid var(--navy);
+}
+
+/* a full van, or the van the Claim has already: dashed and grey */
+.van-choice:disabled {
+  border: 1px dashed #d5d1c8;
+  background: #efede8;
+  color: var(--muted);
+  cursor: default;
+}
+
+.van-choice-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.van-choice-detail {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* the bar of 3 parts: one part for each Claim the van has in the window */
+.van-bar {
+  display: flex;
+  gap: 4px;
+}
+
+.van-bar-part {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--grey);
+}
+
+.van-bar-part-on {
+  background: var(--navy);
+}
+
+.van-confirm {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff4dc;
+}
+
+.van-confirm p {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* the words shown instead of the van buttons: the status pill and a sentence */
+.van-status-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+/* the day grid of the Van status page */
+.van-grid-card {
+  margin-top: 16px;
+}
+
+.van-grid {
+  display: grid;
+  grid-template-columns: 132px repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.van-grid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.van-grid-head-now {
+  color: var(--navy);
+}
+
+.now-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.van-grid-van {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.van-grid-van-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.van-cell {
+  width: 100%;
+  min-width: 0;
+  height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  text-align: left;
+}
+
+.van-cell-top {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.van-cell-bottom {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.van-cell-ended {
+  background: #dff3ea;
+  color: #12684a;
+}
+
+/* an ended window where some food was never delivered: amber, so it is not mistaken for a finished run */
+.van-cell-missed {
+  background: #fff4dc;
+  color: #7a5300;
+}
+
+.van-cell-current {
+  border: 2px solid var(--navy);
+  background: var(--card);
+  color: var(--navy);
+}
+
+.van-cell-booked {
+  border: 1.5px dashed #c9ced8;
+  background: var(--card);
+  color: var(--navy);
+}
+
+.van-cell-empty {
+  background: transparent;
+  color: #b8bdc8;
+}
+
+/* the selected cell: dark navy (two classes, so it wins over the colours above) */
+.van-cell.van-cell-selected {
+  border: 0;
+  background: var(--navy);
+  color: white;
+}
+
+.van-legend {
+  margin: 14px 0 0 0;
+  font-size: 13px;
+}
+
+/* the run panel and the "Van 1 today" panel under the grid */
+.van-status-lower {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.van-status-lower > .van-run-panel {
+  flex: 3 1 420px;
+  min-width: 0;
+}
+
+.van-status-lower > .van-day-panel {
+  flex: 2 1 280px;
+  min-width: 0;
+}
+
+.van-run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.van-run-head h2 {
+  margin: 0;
+}
+
+.run-sentence {
+  margin: 10px 0 0 0;
+  font-weight: 600;
+}
+
+.run-bar-text {
+  margin: 12px 0 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.run-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--grey);
+  overflow: hidden;
+}
+
+.run-bar-fill {
+  height: 100%;
+  background: var(--navy);
+}
+
+.run-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.run-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.run-item-done {
+  border-color: transparent;
+  background: #dff3ea;
+}
+
+.run-item-next {
+  padding: 9px 11px;
+  border: 2px solid var(--navy);
+}
+
+/* a cancelled stop: pink, with its status as a small white pill and the details under a divider */
+.run-item-cancelled {
+  flex-wrap: wrap;
+  border-color: transparent;
+  background: #fbe9e7;
+}
+
+.run-item-cancelled .run-item-time {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: white;
+  color: var(--red);
+}
+
+.stop-cancel-details {
+  flex-basis: 100%;
+  margin: 2px 0 0 40px;
+  padding-top: 8px;
+  border-top: 1px solid #f0cfca;
+}
+
+.stop-cancel-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.stop-cancel-row > span:first-child {
+  color: var(--muted);
+}
+
+.stop-cancel-call {
+  margin: 6px 0 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stop-cancel-call a {
+  color: var(--navy);
+}
+
+.run-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.run-item-name {
+  font-weight: 700;
+}
+
+.run-item-time {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.van-day-panel a {
+  color: var(--navy);
+}
+
+/* the windows of one van as a list on the phone: the time on the left, the cell on the right */
+.van-window-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.van-window-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.van-window-time {
+  flex: 0 0 76px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* the "Call" link on the phone's van line, in MealHub navy rather than the browser's blue */
+.van-switch-line a {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.van-window-list + .van-run-panel {
+  margin-top: 16px;
+}
+
+/* ---- Slice 9: the bell, Best matches, Notifications, and their settings ---- */
+
+/* the round bell button in the top bar, with the amber count on its corner */
+.bell-button {
+  position: relative;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* a button that looks like a bold link, such as "Why these?" and "Mark all read" */
+.link-button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* Best matches for you, on the Home page */
+.matches-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.matches-head h2 {
+  margin: 0;
+}
+
+.matches-sub {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.matches-why {
+  margin: 0 0 10px 0;
+}
+
+.matches-row {
+  display: flex;
+  gap: 12px;
+  margin: 0 -22px;
+  padding: 0 22px 4px 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.match-card {
+  flex: none;
+  width: 226px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.match-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.photo-match {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+
+.match-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.match-name {
+  font-family: var(--heading-font);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.match-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.match-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.match-chip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--grey);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.match-chip-green {
+  background: var(--done-bg);
+  color: var(--done-text);
+}
+
+/* the Notifications page */
+.notice-mark-all {
+  margin-left: auto;
+}
+
+.notice-group {
+  margin: 16px 0 8px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.notice-list {
+  border-radius: 22px;
+  background: var(--card);
+  padding: 0 14px;
+}
+
+.notice-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.notice-row:last-child {
+  border-bottom: none;
+}
+
+.notice-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--grey);
+  color: var(--navy);
+}
+
+.notice-icon-match,
+.notice-icon-claim {
+  background: var(--notice-match-bg);
+  color: var(--notice-match-fg);
+}
+
+.notice-icon-approved {
+  background: var(--notice-approved-bg);
+  color: var(--notice-approved-fg);
+}
+
+.notice-icon-van {
+  background: var(--notice-van-bg);
+  color: var(--notice-van-fg);
+}
+
+.notice-icon-cancelled {
+  background: var(--notice-cancelled-bg);
+  color: var(--notice-cancelled-fg);
+}
+
+.notice-icon-rejected {
+  background: var(--notice-rejected-bg);
+  color: var(--notice-rejected-fg);
+}
+
+.notice-icon-reminder {
+  background: var(--notice-reminder-bg);
+  color: var(--notice-reminder-fg);
+}
+
+.notice-icon-admin {
+  background: var(--notice-admin-bg);
+  color: var(--notice-admin-fg);
+}
+
+/* the bigger round icon of the Admin's desktop list */
+.notice-icon-big {
+  width: 52px;
+  height: 52px;
+}
+
+.notice-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notice-title {
+  font-weight: 500;
+}
+
+.notice-title-unread {
+  font-weight: 700;
+}
+
+.notice-body {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notice-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.notice-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.notice-footer {
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+/* the notification settings page: two white cards, the second with a switch on each row */
+.settings-card {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-title {
+  display: block;
+  font-weight: 700;
+}
+
+.popup-button {
+  margin-top: 12px;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.switch-row:first-of-type {
+  margin-top: 6px;
+}
+
+.switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* a tick box drawn as an on and off switch */
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #c9ced8;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  transition: left 0.15s;
+}
+
+.switch:checked {
+  background: var(--navy);
+}
+
+.switch:checked::after {
+  left: 21px;
+}
+
+/* the Food we need page: one tick box for each food category */
+.need-list {
+  margin-top: 14px;
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.need-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+
+.need-row:first-child {
+  border-top: none;
+}
+
+.need-row input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+
+.need-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.need-name {
+  font-weight: 700;
+}
+
+/* ---- Slice 9, second round: waitlist, Not yet verified, Best matches page, Admin pages ---- */
+
+/* the coral "Not yet verified" chip, on a listing card and the listing page */
+.chip-amber {
+  display: inline-block;
+  margin: 4px 0 0 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--attention-bg);
+  color: var(--attention-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card .chip-amber {
+  margin-left: 0;
+}
+
+/* the coral note on the listing page of a Food Partner that is not verified yet */
+.unverified-note {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--attention-bg);
+  color: var(--navy);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.unverified-note svg {
+  flex: none;
+  color: var(--attention-solid);
+}
+
+/* the van window picker: the line under its title, a full window and the waitlist box */
+.van-window-intro {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.van-window-note-full {
+  text-align: right;
+}
+
+.van-window-note-full strong {
+  color: var(--navy);
+}
+
+.waitlist-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--ground);
+}
+
+.waitlist-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.waitlist-text {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.waitlist-text strong {
+  color: var(--attention-text);
+}
+
+/* the hint under the Food Partner's "Cancel this Claim" button */
+.cancel-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* the Best matches page: one card under another, full width */
+.matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.match-card-wide {
+  width: auto;
+}
+
+.matches-note {
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+/* the Van Driver's "Receiver not there" button and its question */
+.not-there {
+  margin-top: 14px;
+}
+
+/* the Admin's confirm box lists the run as it would be, and each van has a link to its run */
+.van-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.van-preview-stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.van-preview-number {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.van-preview-number-new {
+  background: var(--amber);
+  color: var(--navy);
+}
+
+.van-preview-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.van-run-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.van-run-links .text-link {
+  display: inline;
+  width: auto;
+  margin-top: 8px;
+}
+
+/* the "Need something not listed?" box on the Food we need page */
+.request-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.request-box input {
+  width: 100%;
+}
+
+.request-sent {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #12684a;
+}
+
+/* the Admin's desktop Notifications page: one wide list */
+.admin-notice-card {
+  margin-top: 16px;
+  border-radius: 22px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.admin-notice-group {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.admin-notice-group:first-child {
+  border-top: none;
+}
+
+.admin-notice-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 130px 280px 16px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+.admin-notice-row-read {
+  background: #faf9f6;
+}
+
+.admin-notice-text {
+  min-width: 0;
+}
+
+.admin-notice-type {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.admin-notice-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-notice-actions .text-link {
+  display: inline;
+  width: auto;
+  margin-top: 0;
+}
+
+.admin-notice-read {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.admin-notice-dot {
+  margin-top: 0;
+}
+
+/* the Admin's desktop Profile: one centred column */
+.admin-desktop-page.admin-profile {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* the identity card: everything centred, with the two numbers inside it */
+.admin-profile .admin-profile-card {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px;
+}
+
+.admin-profile .admin-profile-card .profile-photo {
+  width: 96px;
+  height: 96px;
+  font-size: 34px;
+}
+
+.admin-profile .admin-profile-card .summary-tiles {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 8px;
+}
+
+/* cream tiles, so the two numbers stand out inside the white card */
+.admin-profile .admin-profile-card .summary-tile {
+  background: #f4f2ee;
+}
+
+.admin-profile-heading {
+  text-align: center;
+}
+
+.admin-profile .menu-card {
+  margin-top: 12px;
+}
+
+.admin-logout {
+  width: auto;
+  margin: 18px auto 0 auto;
+  padding: 12px 32px;
+}
+
+/* ---- Van pickup hours of an outlet ---- */
+
+/* a saved or success line */
+.success-text {
+  margin: 12px 0 0 0;
+  color: var(--done-text);
+  font-weight: 600;
+}
+
+/* the link from an outlet on the Outlets page to its van hours */
+.outlet-van-link {
+  display: block;
+  margin-top: 8px;
+  color: var(--van-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.van-hours-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.van-hours-card {
+  margin-top: 14px;
+  padding: 4px 16px 16px 16px;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.van-hours-switch {
+  border-top: 0;
+}
+
+.van-hours-title {
+  margin-top: 16px;
+}
+
+.van-hours-off {
+  margin: 0;
+}
+
+.van-hours-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* each van window is a button the Food Partner taps on (sky, with a tick) or off (white) */
+.van-hours-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.van-hours-chip-in {
+  border-color: var(--van-solid);
+  background: var(--van-bg);
+  color: var(--van-text);
+}
+
+.van-hours-chip-in svg {
+  color: var(--van-text);
+}
+
+/* the day stepper under the title of My Listings and My Claims: a round button each side of the day label */
+.day-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.day-step-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--navy);
+}
+
+/* no future days, so the forward button is faded on today */
+.day-step-button:disabled {
+  opacity: 0.35;
+}
+
+.day-stepper-text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.day-stepper-label {
+  font-family: var(--heading-font);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.day-stepper-count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the amber strip on today that opens the list of items still open from earlier days */
+.earlier-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.earlier-arrow {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.earlier-arrow-open {
+  transform: rotate(90deg);
+}
+
+/* Admin Verification: the registration to check, three numbered steps, and the three things to tick */
+.check-info {
+  margin: 4px 0 0 0;
+}
+
+/* a bordered card of label and value rows */
+.check-card {
+  margin-top: 18px;
+  padding: 2px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.check-card-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.check-card-row:first-child {
+  border-top: 0;
+}
+
+/* a row with no button on the right lets its value use the last column too */
+.check-card-row > span:nth-child(2):last-child {
+  grid-column: 2 / 4;
+}
+
+.check-card-label {
+  color: var(--muted);
+}
+
+/* one numbered step: a navy circle, then its title, a muted line and its button */
+.check-step {
+  display: flex;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.check-step-number {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.check-step-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-step-body .muted {
+  margin: 2px 0 10px 0;
+  font-size: 14px;
+}
+
+.check-step-title {
+  font-family: var(--heading-font);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.check-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--system-text);
+}
+
+.check-number {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.check-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* "Ask for the certificate" is a mailto link, so it needs its own colour: an outlined navy pill */
+.check-link-outline,
+.check-link-outline:visited {
+  color: var(--navy);
+}
+
+.check-tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 500;
+}
+
+.check-tick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0 0;
+}
+
+/* ---- Admin tables: tabs, search, filters and ticked rows ---- */
+
+/* the plum "Wrong item" pill of a Problem report */
+.badge-system {
+  background: var(--system-bg);
+  color: var(--system-text);
+}
+
+/* the tabs above a table or the phone cards: an underline marks the one that is open */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin: 10px 0 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-tab {
+  margin-bottom: -1px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.admin-tab-on {
+  border-bottom-color: var(--amber);
+  color: var(--navy);
+}
+
+/* the row with the search box and the filter pills */
+.admin-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.admin-search {
+  position: relative;
+  display: block;
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.admin-search input {
+  height: 40px;
+  margin: 0;
+  padding: 0 14px 0 38px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.admin-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* a filter pill: it reads "Role: All ▾", with the real select laid over it, see-through */
+.admin-filter {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.admin-filter select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-filter:focus-within {
+  outline: 2px solid var(--navy);
+}
+
+/* the dark bar above the table while rows are ticked */
+.admin-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-batch-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* the column of tick boxes */
+.admin-table th.admin-check-cell,
+.admin-table td.admin-check-cell {
+  width: 1%;
+  padding-right: 0;
+}
+
+.admin-check-cell input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  vertical-align: middle;
+}
+
+/* a ticked row is light sky */
+.admin-row-ticked td {
+  background: var(--van-bg);
+}
+
+/* the second line of a table cell: the email, the Food Partner and Receiver, a date */
+.admin-cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the list of reasons in the batch Reject panel and the dark "Clear" row use the same radio rows as the check ticks */
+.admin-panel .report-block-label {
+  margin-top: 14px;
+}
+
+/* ---- Saved items: Create Listing and the Saved items page ---- */
+
+/* "Start from a Saved item" at the top of Create Listing */
+.saved-start {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.saved-start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.saved-start-head a {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--van-text);
+}
+
+/* the cards sit in one row that scrolls sideways */
+.saved-cards {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.saved-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 128px;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--ground);
+  text-align: left;
+}
+
+.saved-card-on {
+  border-color: var(--done-solid);
+  background: var(--done-bg);
+}
+
+.saved-card-photo {
+  width: 100%;
+  height: 64px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+}
+
+.saved-card-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.saved-card-line {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the light green banner after a Saved item filled the form */
+.saved-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--done-bg);
+}
+
+.saved-banner-photo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.saved-banner-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.saved-banner-text .muted {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.saved-banner-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--done-text);
+  text-decoration: underline;
+}
+
+/* a box that still needs filling in: amber border and light yellow background, and a red "fill in" after its label */
+.saved-wrap {
+  position: relative;
+}
+
+.saved-wrap > input,
+.saved-wrap > select,
+.saved-wrap > textarea {
+  padding-right: 64px;
+}
+
+.saved-tag {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--done-bg);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--done-text);
+  pointer-events: none;
+}
+
+label .fill-box {
+  border: 2px solid var(--amber);
+  background: #fffbe0;
+}
+
+.fill-in {
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* the tick box at the end of Create Listing */
+.saved-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.saved-tick input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+/* the Saved items page */
+.saved-row {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.saved-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved-row-photo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+
+.saved-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.saved-code {
+  margin-top: 2px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.saved-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.saved-menu-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.saved-menu {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 6px 20px rgba(20, 41, 75, 0.15);
+}
+
+.saved-menu button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.saved-menu button:hover {
+  background: var(--ground);
+}
+
+.saved-menu .saved-menu-delete {
+  color: var(--red);
+}
+
+.saved-form,
+.saved-delete {
+  margin-top: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* a pill in an Admin table stays on one line */
+.admin-table .badge {
+  white-space: nowrap;
+}
+
+/* ---- The Log out question ---- */
+
+/* the dimmed page behind the question */
+.logout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 41, 75, 0.45);
+}
+
+.logout-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 24px 60px rgba(10, 20, 40, 0.28);
+}
+
+.logout-card h2 {
+  margin: 0 0 8px 0;
+  font-size: 22px;
+}
+
+.logout-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* two buttons of the same width side by side */
+.logout-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.logout-buttons .small-button {
+  flex: 1;
+}
+
+/* the count after a list heading: a pill, then a grey "of 3" */
+.admin-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.admin-count-total {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* ---- The note on Best matches when the Account holds all the Claims it may ---- */
+
+.cap-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  line-height: 1.45;
+}
+
+.cap-note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.cap-note p {
+  margin: 0;
+}
+
+.cap-note a {
+  color: var(--pending-text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ---- The Admin's Vans page ---- */
+
+/* the red box that says why a van cannot be deleted */
+.van-blocked {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--stop-bg);
+  color: var(--stop-text);
+  line-height: 1.45;
+}
+
+/* one van on the phone: a card that is a button */
+.van-card {
+  width: 100%;
+  align-items: center;
+  border: 2px solid transparent;
+  text-align: left;
+}
+
+.van-card-selected {
+  border-color: var(--navy);
+}
+
+/* the "In repair" pill beside a van's name on the Van status grid */
+.van-grid-van-name .status-pill {
+  margin-left: 8px;
+}
+
+/* ---- Expiry date: scan the label first, or type it ---- */
+
+.date-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* the big navy "Scan the date on the label" button, with the camera icon */
+.scan-date-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy);
+  color: white;
+  font-family: var(--heading-font);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.scan-date-button:disabled {
+  opacity: 0.6;
+}
+
+/* a line with the words "or type it" in the middle */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.or-divider::before,
+.or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* after a scan: the label photo and what was read from it */
+.scan-result {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--done-bg);
+}
+
+.scan-result-amber {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+.scan-thumb {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.scan-result-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.scan-result-text .muted {
+  margin: 0;
+  font-size: 13px;
+}
+
+.scan-result-text .small-button {
+  margin-top: 6px;
+  min-height: 36px;
+}
+
+.scan-read {
+  color: var(--done-text);
+}
+
+.scan-result-amber .scan-read {
+  color: var(--pending-text);
+}
+
+/* the date box while it holds the date read from the label */
+label .date-read-box {
+  border: 2px solid var(--done-solid);
+}
+
+.date-input-label {
+  display: block;
+}
+
+/* which of several dates is the expiry date: one pill button for each */
+.date-pick {
+  margin-top: 10px;
+}
+
+.date-pick-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.date-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.date-pill {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.date-pill-on {
+  background: var(--navy);
+  color: white;
+}
+
+.scan-mismatch .error {
+  margin: 8px 0 0 0;
+}
+
+/* "Take a photo of the barcode instead" under the live camera */
+.scan-photo-link {
+  margin-top: 10px;
+}
+
+/* ---- Barcode checks (Admin) ---- */
+
+.barcode-check-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 4px;
+}
+
+.barcode-check-photo {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.barcode-check-top .muted {
+  margin: 0;
+}
+
+.barcode-check-value {
+  margin: 2px 0 10px 0;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* ---- The layout refresh: Food Partner home, Claims waiting, compact cards, tabs, Halal badge ---- */
+
+/* the small square photo on the compact cards */
+.photo-small {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+/* the top line of a compact card: the name on the left, the status pill on the right */
+.card-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.card-title-row .badge {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* the buttons under a compact card; a button or a box takes the width it needs, and they wrap on a narrow screen */
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* every button is on its own full-width row, as tall as a normal button (never stretched by a box next to it) */
+.card-actions .small-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.card-actions .confirm-buttons .small-button {
+  width: auto;
+  flex: 1;
+}
+
+/* a My Listings card whose Claim waits for an answer */
+.row-card-waiting {
+  border: 1.5px solid #e8c979;
+}
+
+/* the sentence under the question of a confirm box */
+.confirm-text {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* the red-outline Delete listing button */
+.delete-listing-button {
+  min-height: 42px;
+}
+
+.detail-delete {
+  margin-top: 14px;
+}
+
+.detail-delete .small-button {
+  width: 100%;
+}
+
+.detail-delete .confirm-buttons .small-button {
+  width: auto;
+  flex: 1;
+}
+
+/* ---- Food Partner home ---- */
+
+.home-greeting {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* the amber card: Claims waiting for an answer */
+.waiting-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid #e8c979;
+  border-radius: 22px;
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  text-decoration: none;
+}
+
+.waiting-banner-count {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--pending-text);
+  color: white;
+  font-family: var(--heading-font);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.waiting-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.waiting-banner-title {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.waiting-banner-sub {
+  display: block;
+  font-size: 13.5px;
+}
+
+/* the big navy Create Listing button on the home */
+.home-create {
+  margin-top: 14px;
+  gap: 10px;
+  text-decoration: none;
+}
+
+/* the "Your impact this month" card */
+.home-impact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.home-impact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-impact-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.home-impact-value {
+  display: block;
+  font-family: var(--heading-font);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.home-impact-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.home-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.home-section-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* Today's listings: one white card with a row for each listing */
+.today-list {
+  border-radius: 22px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.today-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.today-row:last-child {
+  border-bottom: 0;
+}
+
+.today-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.today-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.today-name {
+  display: block;
+  font-weight: 700;
+}
+
+.today-line {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.today-row .small-button {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---- Claims waiting ---- */
+
+.waiting-trusted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.waiting-trusted strong {
+  display: block;
+}
+
+.waiting-manage {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.waiting-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid #e8c979;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.waiting-card .claim-box {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.waiting-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.waiting-avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--system-bg);
+  color: var(--system-text);
+  font-weight: 800;
+}
+
+.waiting-name {
+  display: block;
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.waiting-who .badge {
+  margin-top: 3px;
+}
+
+.waiting-item {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+/* "Answer within 24 min" with a bar that empties as the time runs out */
+.answer-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.answer-text strong {
+  color: var(--pending-text);
+}
+
+.answer-bar {
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: #eeebe5;
+}
+
+.answer-bar-fill {
+  height: 6px;
+  border-radius: 999px;
+  background: #c98a00;
+}
+
+.waiting-pickup {
+  align-items: center;
+}
+
+.waiting-pickup .row-card-link {
+  flex: 1;
+  min-width: 0;
+}
+
+.waiting-pickup .small-button {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* ---- My Claims: tabs and cards ---- */
+
+.claim-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 10px -22px 0 -22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.claim-tab {
+  height: 48px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.claim-tab-on {
+  border-bottom-color: var(--navy);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.claim-hold-text {
+  margin: 14px 0 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.claim-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.claim-card-pending {
+  border: 1.5px dashed #c98a00;
+}
+
+.claim-card-approved {
+  border: 1.5px solid var(--done-text);
+}
+
+.claim-card-van {
+  border: 1.5px solid var(--van-text);
+}
+
+.claim-card-ended .claim-card-title {
+  color: var(--muted);
+}
+
+.claim-card-title {
+  font-family: var(--heading-font);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.claim-card .claim-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---- Listing Detail: the name row, the Halal badge, the tiles, the allergen chips ---- */
+
+.detail-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.halal-badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* solid green with white words: Halal */
+.halal-badge-yes {
+  background: var(--done-text);
+  color: white;
+  box-shadow: 0 2px 6px rgba(19, 107, 96, 0.35);
+}
+
+/* solid red with white words: Not halal */
+.halal-badge-no {
+  background: var(--red);
+  color: white;
+}
+
+/* amber: Halal not sure */
+.halal-badge-unsure {
+  padding: 6.5px 12.5px;
+  border: 1.5px solid var(--pending-solid);
+  background: var(--pending-bg);
+  color: var(--pending-text);
+}
+
+/* three tiles in a row: Quantity, Expiry, Pickup by */
+.fact-grid-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fact-grid-three .fact {
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+
+.fact-grid-three .fact-value {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.fact-check-ok {
+  color: var(--done-text);
+  font-weight: 700;
+}
+
+.detail-block {
+  margin-top: 14px;
+}
+
+.detail-block-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.detail-block-text {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.allergen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.allergen-chip {
+  padding: 5px 12px;
+  border: 1.5px solid #cfcbc2;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+}
+
+/* ---- Radio cards: How will you collect, and Halal on Create Listing ---- */
+
+.collect-section h2 {
+  margin-top: 20px;
+}
+
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px;
+  border: 1.5px solid #cfcbc2;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.radio-card input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.radio-card strong {
+  display: block;
+}
+
+.radio-card span span {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.radio-card-active {
+  border: 2px solid var(--navy);
+  padding: 13.5px;
+}
+
+/* a card with one word, such as Yes */
+.radio-card-short {
+  height: 48px;
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+.radio-card-short.radio-card-active {
+  padding: 0 13.5px;
+}
+
+/* the van windows, in a sky box right under the radio cards; scroll-margin keeps them clear of the bar fixed to the bottom */
+.van-windows-box {
+  margin-top: 12px;
+  padding: 2px 14px 14px 14px;
+  border-radius: 16px;
+  background: var(--van-bg);
+  scroll-margin-bottom: 150px;
+}
+
+/* ---- Create Listing: the allergen tick boxes and the fieldsets ---- */
+
+.form-fieldset {
+  min-width: 0;
+  margin: 14px 0 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-fieldset legend {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.allergen-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.allergen-tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-top: 0;
+  padding: 0 12px;
+  border: 1.5px solid #cfcbc2;
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 14px;
+  color: var(--navy);
+}
+
+.allergen-tick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+}
+
+.allergen-tick-on {
+  border-color: var(--navy);
+}
+
+.field-pair > label {
+  min-width: 0;
+}
+
+/* a required box that was left empty: red outline until it has a value */
+label input.field-missing {
+  border: 2px solid var(--red);
+}
+
+.field-missing-box {
+  border-radius: 16px;
+  outline: 2px solid var(--red);
+}
